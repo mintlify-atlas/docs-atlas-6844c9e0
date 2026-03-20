@@ -1,0 +1,57 @@
+{
+  "projectType": "general",
+  "projectName": "Security Lab",
+  "projectDescription": "Personal cybersecurity lab documenting hands-on SIEM deployment, endpoint telemetry, Active Directory monitoring, and detection engineering using Wazuh.",
+  "theme": "aspen",
+  "primaryColor": "#1a3a5c",
+  "lightColor": "#2563eb",
+  "darkColor": "#0f2540",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Home",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["introduction"]
+          }
+        ]
+      },
+      {
+        "tab": "Projects",
+        "groups": [
+          {
+            "group": "Wazuh Lab",
+            "pages": [
+              "projects/wazuh-lab/overview",
+              "projects/wazuh-lab/core-deployment",
+              "projects/wazuh-lab/telemetry",
+              "projects/wazuh-lab/detection-rules",
+              "projects/wazuh-lab/integrations",
+              "projects/wazuh-lab/dashboards"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Wazuh SIEM all-in-one deployment on dedicated Ubuntu VM",
+    "Windows and Linux agent onboarding with Sysmon telemetry",
+    "Custom detection rules for SharpHound and PowerShell abuse",
+    "VirusTotal integration with active response for malware remediation",
+    "Docker event monitoring and CIS Docker Benchmark assessments",
+    "Active Directory monitoring with custom security dashboards",
+    "MITRE ATT&CK mapped detection engineering",
+    "Network segmentation with VLAN-based access control"
+  ],
+  "publicApiSurface": [
+    "Wazuh detection rules (XML) — SharpHound, PowerShell, Sysmon for Linux",
+    "Wazuh custom decoders — sysmon-linux decoder",
+    "Wazuh agent configuration (ossec.conf / agent.conf)",
+    "VirusTotal integration configuration",
+    "CIS Docker Benchmark policy (sca_docker_audit.yml)",
+    "Active Directory audit policy via Group Policy",
+    "Custom dashboards — AD Security, VirusTotal, Anomaly Detection"
+  ]
+}
