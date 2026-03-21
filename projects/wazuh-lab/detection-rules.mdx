@@ -47,7 +47,7 @@ I followed the Wazuh [blog post](https://wazuh.com/blog/detecting-sharphound-act
        of active AD enumeration. Level 12 because this is highly specific. -->
   <rule id="111152" level="12">
     <if_sid>61603</if_sid>
-    <field name="win.eventdata.parentImage" type="pcre2">(?i)[c-z]:\\Windows\\System32\\.+\\(powershell|cmd)\.exe</field>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)[c-z]:\\\\Windows\\\\System32\\\\.+\\\\(powershell|cmd)\.exe</field>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)((--CollectionMethods\s)((.+){1,12})|(\s(--Loop)))</field>
     <description>Possible Bloodhound activity: CollectionMethods flag detected.</description>
     <mitre>
@@ -60,7 +60,7 @@ I followed the Wazuh [blog post](https://wazuh.com/blog/detecting-sharphound-act
        These are the PowerShell module entry points for SharpHound. -->
   <rule id="111153" level="12">
     <if_sid>61603</if_sid>
-    <field name="win.eventdata.parentImage" type="pcre2">(?i)[c-z]:\\Windows\\System32\\.+\\(powershell|cmd)\.exe</field>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)[c-z]:\\\\Windows\\\\System32\\\\.+\\\\(powershell|cmd)\.exe</field>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)((invoke-bloodhound\s)|(get-bloodHounddata\s))</field>
     <description>Possible Bloodhound activity: Sharphound Powershell cmdlet detected.</description>
     <mitre>
@@ -74,7 +74,7 @@ I followed the Wazuh [blog post](https://wazuh.com/blog/detecting-sharphound-act
        also query LDAP, so the level is kept low (3). -->
   <rule id="111154" timeframe="1" level="3">
     <if_sid>61605</if_sid>
-    <field name="win.eventdata.image" type="pcre2">(?i)^[c-z](([^\\]+?)(.*)(\..exe|ps1)$)</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)^[c-z](([^\\]+?)(.*)(\.exe|ps1)$)</field>
     <field name="win.eventdata.destinationPort" type="pcre2">^389$</field>
     <description>LDAP query detected by $(win.eventdata.image) binary on $(name) host.</description>
     <mitre>

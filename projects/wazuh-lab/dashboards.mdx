@@ -31,6 +31,8 @@ The dashboard includes panels for:
 - **RDP logons** — highlights remote desktop sessions, which are a common lateral movement vector
 - **Password changes** — logs both self-service and admin-initiated password changes, helping identify unauthorized credential modifications
 
+![Active Directory Security Dashboard](/projects/wazuh-lab/assets/screenshots/ad-security-dashboard.png)
+
 ## VirusTotal Dashboard
 
 This dashboard tracks activity from the VirusTotal integration, giving visibility into file reputation checks triggered across monitored endpoints.
@@ -40,6 +42,8 @@ The dashboard covers:
 - **File hash submissions and results** — shows each file hash submitted to VirusTotal along with the verdict returned, so detections are easy to review
 - **Detection and remediation status** — surfaces files flagged as malicious and tracks whether the active response (automatic file removal) has fired
 - **Submission activity over time** — a time-series view of how many hashes are being submitted, useful for spotting unusual bursts of new file activity on endpoints
+
+![VirusTotal Dashboard](/projects/wazuh-lab/assets/screenshots/virustotal-dashboard.png)
 
 <Info>
   The VirusTotal dashboard depends on the VirusTotal integration being configured and active response rules being in place. Submissions only appear when Wazuh FIM detects a new or modified file and triggers a hash lookup.
@@ -65,3 +69,5 @@ The dashboard includes the following panels:
 <Note>
   The unusual process and rare process panels apply exclusion filters to suppress known system binaries. This keeps the signal-to-noise ratio low and ensures that only genuinely anomalous executions appear in the results.
 </Note>
+
+![Anomaly detection dashboard — 24h overview](/projects/wazuh-lab/assets/screenshots/anomaly-dashboard.png)

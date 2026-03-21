@@ -98,6 +98,10 @@ To allow communication between agents and the Wazuh server, the required Wazuh p
   All Wazuh core components (Indexer, Server, Dashboard) run on the same VM. No internal firewall rules between components were required — only agent-to-server communication needed to be explicitly allowed.
 </Note>
 
+![Wazuh agent traffic network object](/projects/wazuh-lab/assets/screenshots/network-firewall-object.png)
+
+![Wazuh agent firewall rules](/projects/wazuh-lab/assets/screenshots/wazuh-agent-firewall-rules.png)
+
 ## Validation Results
 
 The following points were successfully validated after deployment:
@@ -106,6 +110,8 @@ The following points were successfully validated after deployment:
 - Multiple Windows and Linux agents were enrolled successfully
 - Active agent status was visible in the dashboard
 - Operating system identification, configuration assessment, and software identification worked correctly
+
+![Wazuh agent overview](/projects/wazuh-lab/assets/screenshots/active-agents.png)
 
 ## Challenges and Lessons Learned
 
