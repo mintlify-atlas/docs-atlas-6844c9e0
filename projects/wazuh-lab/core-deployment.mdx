@@ -1,0 +1,144 @@
+---
+title: "Core deployment"
+description: "Step-by-step Wazuh indexer, server, and dashboard installation, agent onboarding, and network firewall configuration."
+---
+
+The Wazuh stack was deployed using the official installation assistant on a dedicated Ubuntu VM. The three core components — indexer, server, and dashboard — were installed in sequence on the same machine at `192.168.10.2`.
+
+<Steps>
+  <Step title="Install the Wazuh indexer">
+    Download the installation script and default configuration template, adjust the component IP addresses, generate the configuration files, install the indexer, then start the cluster.
+
+    ```bash
+    curl -sO https://packages.wazuh.com/4.14/wazuh-install.sh
+    curl -sO https://packages.wazuh.com/4.14/config.yml
+    ```
+
+    <Note>
+      Edit `config.yml` so that the indexer, server, and dashboard entries all reference the correct IP address of the Wazuh VM before generating config files.
+    </Note>
+
+    ```bash
+    nano config.yml
+    sudo bash wazuh-install.sh --generate-config-files
+    sudo bash wazuh-install.sh --wazuh-indexer node-1
+    sudo bash wazuh-install.sh --start-cluster
+    ```
+
+    **Validation**
+
+    After installation, confirm the indexer is reachable and the cluster initialised successfully.
+
+    ```bash
+    sudo tar -axf wazuh-install-files.tar wazuh-install-files/wazuh-passwords.txt -O | grep -P "'admin'" -A 1
+    curl -k -u admin https://192.168.10.2:9200
+    curl -k -u admin https://192.168.10.2:9200/_cat/nodes?v
+    ```
+
+    **Result:** The indexer responded on port `9200`, the node appeared as `node-1`, and the cluster initialised successfully.
+  </Step>
+
+  <Step title="Install the Wazuh server">
+    With the indexer running, install the Wazuh server component.
+
+    ```bash
+    sudo bash wazuh-install.sh --wazuh-server wazuh-1
+    ```
+
+    **Result:** The installation completed successfully. This step automatically installed and configured the following:
+
+    - Wazuh manager
+    - Vulnerability detection configuration
+    - Filebeat installation and service startup
+  </Step>
+
+  <Step title="Install the Wazuh dashboard">
+    Install the final core component — the web dashboard.
+
+    ```bash
+    sudo bash wazuh-install.sh --wazuh-dashboard dashboard
+    ```
+
+    **Result:** The dashboard installation completed successfully. The web interface is available at:
+
+    ```
+    https://192.168.10.2:443
+    ```
+  </Step>
+</Steps>
+
+---
+
+## Security considerations
+
+After deployment, the credentials for the default accounts `wazuh` and `wazuh-wui` were changed by following the [Securing the Wazuh server API](https://documentation.wazuh.com/current/user-manual/api/securing-api.html) guide.
+
+<Note>
+  This lab environment is isolated within a dedicated VLAN with firewall-restricted access. Several hardening steps that would be required in production were therefore not applied here.
+</Note>
+
+In a production environment, additional hardening steps would include:
+
+- Restricting indexer API access to the Wazuh server only
+- Enforcing a minimum TLS version of 1.2
+- Replacing the default self-signed certificate with a trusted certificate
+- Enabling audit logging on the indexer
+- Hardening the underlying OS against CIS benchmarks
+- Applying [RBAC](https://documentation.wazuh.com/current/user-manual/api/rbac/index.html#role-based-access-control) with least-privilege access to the Wazuh API
+
+---
+
+## Network and firewall configuration
+
+Before onboarding agents, the required ports for communication between Wazuh components and agents were reviewed.
+
+For this setup:
+
+- All Wazuh core components run on the same VM
+- No separate firewall rules were required between the internal Wazuh components
+- Only agent-to-server communication needed to be allowed
+- Dashboard access was restricted to the admin workstation
+
+### Network overview
+
+| VLAN | Name | Role |
+|---|---|---|
+| VLAN 2 | Home | Permitted to send agent traffic to the Wazuh server |
+| VLAN 10 | Lab-Security | Contains the Wazuh VM and lab systems (`home-lab-dc-01`, `home-lab-ubuntu-01`, `home-lab-client-01`) |
+
+![Network object showing required ports for Wazuh agent communication](/projects/wazuh-lab/assets/screenshots/network-firewall-object.png)
+
+![Firewall rules for Wazuh agent traffic](/projects/wazuh-lab/assets/screenshots/agent-firewall-rules.png)
+
+---
+
+## Agent deployment
+
+### Windows
+
+The first agent was deployed on the admin workstation `home-home-paw-01`. The official Wazuh documentation for [Windows agent deployment](https://documentation.wazuh.com/current/installation-guide/wazuh-agent/wazuh-agent-package-windows.html#deploying-wazuh-agents-on-windows-endpoints) was followed. After completing the installation and configuration steps, the agent connected to the Wazuh manager and appeared in the dashboard.
+
+![First Windows agent visible in the Wazuh dashboard](/projects/wazuh-lab/assets/screenshots/first-agent-windows-client.png)
+
+### Linux
+
+The [Linux agent deployment](https://documentation.wazuh.com/current/installation-guide/wazuh-agent/wazuh-agent-package-linux.html#deploying-wazuh-agents-on-linux-endpoints) process followed the same steps as the Windows deployment. The main difference was selecting the correct package for the target distribution and CPU architecture. The Linux agent also appeared successfully in the dashboard after installation.
+
+### Additional agents
+
+After the first successful deployments, the same onboarding steps were repeated for the following systems:
+
+- `home-lab-dc-01`
+- `home-lab-client-01`
+- `home-lab-ubuntu-01`
+
+### Current agent overview
+
+![Overview of all active agents in the Wazuh dashboard](/projects/wazuh-lab/assets/screenshots/active-agents.png)
+
+### Observations
+
+Manual agent deployment is straightforward for a small number of systems. For larger environments, more scalable deployment methods are more practical:
+
+- [Windows agent deployment via Group Policy](https://wazuh.com/blog/deploying-wazuh-agent-using-windows-gpo/)
+- [Linux agent deployment via Ansible](https://wazuh.com/blog/configuration-management-endpoints-using-ansible/)

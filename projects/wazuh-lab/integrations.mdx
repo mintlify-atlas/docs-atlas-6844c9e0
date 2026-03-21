@@ -1,0 +1,72 @@
+---
+title: "Integrations"
+description: "VirusTotal integration with Wazuh for file enrichment and automated active response to remove malware detected on Windows and Linux endpoints."
+---
+
+## VirusTotal Integration and Active Response
+
+I reviewed the Wazuh [VirusTotal integration](https://documentation.wazuh.com/current/user-manual/capabilities/malware-detection/virus-total-integration.html) to enrich file-related alerts and support investigation workflows by submitting relevant files to VirusTotal. I also tested the [active response workflow](https://documentation.wazuh.com/current/proof-of-concept-guide/detect-remove-malware-virustotal.html) to remove files identified as malicious.
+
+### Integration Configuration
+
+I enabled the integration in `ossec.conf` on the Wazuh server:
+
+```xml
+<integration>
+  <name>virustotal</name>
+  <api_key>API_KEY</api_key>
+  <group>syscheck</group>
+  <alert_format>json</alert_format>
+</integration>
+```
+
+### File Integrity Monitoring Setup
+
+I then added [File Integrity Monitoring](https://documentation.wazuh.com/current/user-manual/capabilities/file-integrity/index.html) rules on the Linux and Windows agents to watch dedicated test directories.
+
+<Tabs>
+  <Tab title="Linux Group agent.conf">
+    ```xml
+    <syscheck>
+      <directories check_all="yes">/tmp/malware</directories>
+    </syscheck>
+    ```
+  </Tab>
+  <Tab title="Windows Group agent.conf">
+    ```xml
+    <syscheck>
+      <directories check_all="yes">C:\tmp\malware</directories>
+    </syscheck>
+    ```
+  </Tab>
+</Tabs>
+
+### Testing the Integration
+
+To test the workflow, I created files inside the monitored directories and validated that Wazuh generated enriched alerts with the expected VirusTotal context.
+
+![VirusTotal integration test file creation](./assets/screenshots/virus-total-integration-works.png)
+
+![EICAR validation](./assets/screenshots/eicar-test.png)
+
+### Active Response
+
+The next step was active response. I followed the Wazuh [proof-of-concept guide](https://documentation.wazuh.com/current/proof-of-concept-guide/detect-remove-malware-virustotal.html#detecting-and-removing-malware-using-virustotal-integration) and implemented the following:
+
+<Steps>
+  <Step title="Deploy Active Response Scripts">
+    Active response scripts were deployed on the agents to handle file removal actions.
+  </Step>
+  <Step title="Update Agent Configuration">
+    Agent configurations were updated to reference the active response scripts.
+  </Step>
+  <Step title="Create a Triggering Rule">
+    A rule was created that triggers file removal when VirusTotal identifies a file as malicious.
+  </Step>
+</Steps>
+
+Both Linux and Windows file remediation worked as expected.
+
+![Linux file remediation](./assets/screenshots/remediation-linux.png)
+
+![Windows file remediation](./assets/screenshots/remediation-windows.png)

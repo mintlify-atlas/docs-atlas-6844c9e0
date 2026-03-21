@@ -1,0 +1,66 @@
+---
+title: "Security Lab"
+description: "Personal cybersecurity lab documenting hands-on SIEM deployment, endpoint telemetry, Active Directory monitoring, and detection engineering."
+---
+
+## Overview
+
+This site documents a personal security lab and hands-on cybersecurity projects. The goal is to build, test, and document practical security implementations in a structured and reproducible way — with an emphasis on real deployment work, validation, troubleshooting, and security-relevant outcomes.
+
+The focus is not on theoretical coverage, but on implementation, testing, and evidence collection that reflects Blue Team and Security Analyst work.
+
+<Note>
+  This is a public portfolio repository. Sensitive information such as credentials, API keys, personal data, and environment-specific identifiers is removed, generalized, or sanitized before publication.
+</Note>
+
+## What this documentation covers
+
+<CardGroup cols={2}>
+  <Card title="SIEM Deployment" icon="server">
+    End-to-end Wazuh deployment on a dedicated Ubuntu VM, including indexer, server, and dashboard components.
+  </Card>
+  <Card title="Endpoint Telemetry" icon="eye">
+    Sysmon for Windows and Linux, centralized agent configuration, and Active Directory audit policy hardening.
+  </Card>
+  <Card title="Detection Engineering" icon="shield">
+    Custom Wazuh rules for SharpHound AD reconnaissance and PowerShell abuse, mapped to MITRE ATT&CK techniques.
+  </Card>
+  <Card title="Integrations" icon="plug">
+    VirusTotal integration with active response for automated malware remediation on Windows and Linux endpoints.
+  </Card>
+  <Card title="Container Security" icon="box">
+    Docker event monitoring via Wazuh and CIS Docker Benchmark assessment with SCA policy enforcement.
+  </Card>
+  <Card title="Security Dashboards" icon="chart-bar">
+    Custom dashboards for Active Directory activity, VirusTotal submissions, and anomaly detection across all endpoints.
+  </Card>
+</CardGroup>
+
+## Lab environment
+
+The lab is built as a small but practical environment for security testing and documentation. It includes:
+
+- **Virtualized infrastructure** — Proxmox hypervisor hosting isolated lab VMs
+- **Network segmentation** — VLANs with firewall policy enforcement between segments
+- **Centralized SIEM** — Wazuh all-in-one on a dedicated Ubuntu VM (VLAN 10)
+- **Windows systems** — Domain Controller (Windows Server 2025) and lab client (Windows 11 Enterprise)
+- **Linux systems** — Ubuntu Server for additional monitoring and telemetry coverage
+
+| Hostname | OS | Role | VLAN |
+| :--- | :--- | :--- | :--- |
+| `home-lab-wazuh-01` | Ubuntu Server 22.04 | SIEM Server | VLAN 10 (Lab-Security) |
+| `home-lab-dc-01` | Windows Server 2025 | Domain Controller | VLAN 10 (Lab-Security) |
+| `home-lab-client-01` | Windows 11 Enterprise | Lab Client | VLAN 10 (Lab-Security) |
+| `home-lab-ubuntu-01` | Ubuntu Server 22.04 | Lab Server | VLAN 10 (Lab-Security) |
+| `home-home-paw-01` | Windows 11 | Personal Workstation | VLAN 2 (Home) |
+| `home-home-adguard-01` | DietPi (Debian) | Docker Host / DNS / VPN | VLAN 2 (Home) |
+
+## Current project
+
+<Card title="Wazuh Lab" icon="shield-halved" href="/projects/wazuh-lab/overview">
+  Deployment and documentation of a dedicated Wazuh SIEM environment covering log collection, alerting, detection engineering, integrations, and custom dashboards.
+</Card>
+
+## Purpose
+
+This lab is used to build practical experience in areas relevant to Security Analyst and Blue Team work. The emphasis is on implementation, testing, troubleshooting, and documentation rather than theory alone.
